@@ -2,7 +2,7 @@
 
 A Helm chart to deploy vLLM
 
-![Version: 0.3.0](https://img.shields.io/badge/Version-0.3.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v0.26.0](https://img.shields.io/badge/AppVersion-v0.26.0-informational?style=flat-square)
+![Version: 0.4.0](https://img.shields.io/badge/Version-0.4.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v0.34.0](https://img.shields.io/badge/AppVersion-v0.34.0-informational?style=flat-square)
 
 ## Installing the Chart
 
@@ -58,13 +58,13 @@ For a complete list of all configuration options, see the [Values](#values) sect
 | configuration.env | object | `{}` | Additional environment variables for the vLLM container (merged into the chart ConfigMap). HF_HOME and HF_HUB_OFFLINE are managed by the chart. |
 | configuration.extraArgs | list | `["--disable-access-log-for-endpoints=/health,/metrics,/ping"]` | Extra arguments passed to `vllm serve`. See https://docs.vllm.ai/en/latest/serving/engine_args.html |
 | configuration.model.emptyDir | object | `{}` | The emptyDir configuration when type is emptyDir. |
-| configuration.model.hfModelDownload.enabled | bool | `true` | Download the model from Hugging Face at startup when type is pvc or emptyDir. Sets HF_HUB_OFFLINE=0 and mounts model storage read/write. |
+| configuration.model.hfModelDownload.enabled | bool | `false` | Download the model from Hugging Face at startup when type is pvc or emptyDir. Sets HF_HUB_OFFLINE=0 and mounts model storage read/write. |
 | configuration.model.hfModelDownload.huggingfaceToken | string | `nil` | Hugging Face token (HF_TOKEN) when hfModelDownload.enabled is true. Required for gated models. |
 | configuration.model.image.pullPolicy | string | `"IfNotPresent"` | Pull policy for the model OCI image when using modelCar or artifact storage. |
-| configuration.model.image.reference | string | `"quay.io/redhat-ai-services/modelcar-catalog:granite-3.3-2b-instruct"` | OCI reference for model.image.type artifact (image volume) or modelCar sidecar/init image. |
+| configuration.model.image.reference | string | `"quay.io/redhat-ai-services/modelcar-catalog:llama-3.2-1b-instruct"` | OCI reference for model.image.type artifact (image volume) or modelCar sidecar/init image. |
 | configuration.model.image.type | string | `"modelCar"` | OCI model packaging when model.type is image. Must be one of artifact or modelCar. |
 | configuration.model.mountPath | string | `"/mnt/models"` | Mount path for model files (HF_HOME) and the local path passed to vllm serve when type is image. |
-| configuration.model.name | string | `"ibm-granite/granite-3.3-2b-instruct"` | Hugging Face model ID used when model.type is pvc or emptyDir,  and as --served-model-name when set (otherwise the Helm release name is used). |
+| configuration.model.name | string | `"meta-llama/llama-3.2-1b-instruct"` | Hugging Face model ID used when model.type is pvc or emptyDir,  and as --served-model-name when set (otherwise the Helm release name is used). |
 | configuration.model.pvc.accessModes | list | `["ReadWriteOnce"]` | Access modes for the model PVC. |
 | configuration.model.pvc.size | string | `"20Gi"` | PVC storage size when model.type is pvc, or emptyDir sizeLimit when model.type is emptyDir. |
 | configuration.model.type | string | `"image"` | Model storage type. Must be one of image, pvc, or emptyDir. |
@@ -73,8 +73,8 @@ For a complete list of all configuration options, see the [Values](#values) sect
 | fullnameOverride | string | `""` | String to fully override fullname template. |
 | image.pullPolicy | string | `"IfNotPresent"` | Image pull policy for the vLLM runtime image. |
 | image.registry | string | `"registry.redhat.io"` | Container image registry for the vLLM runtime image. |
-| image.repository | string | `"rhaii/vllm-cuda-rhel9"` | Container image repository for the vLLM runtime image. |
-| image.tag | string | `"3.5.1"` | Image tag for the vLLM runtime image. Defaults to the chart appVersion when empty. |
+| image.repository | string | `"vllm/vllm-openai"` | Container image repository for the vLLM runtime image. |
+| image.tag | string | `""` | Image tag for the vLLM runtime image. Defaults to the chart appVersion when empty. |
 | imagePullSecrets | list | `[]` | Secrets for pulling images from private registries. See https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/ |
 | livenessProbe | object | `{"failureThreshold":2,"httpGet":{"path":"/health","port":"http"},"periodSeconds":60,"timeoutSeconds":3}` | Liveness probe for the vLLM HTTP endpoint. |
 | nameOverride | string | `""` | String to partially override fullname template (will maintain the release name). |
@@ -86,7 +86,7 @@ For a complete list of all configuration options, see the [Values](#values) sect
 | replicaCount | int | `1` | Number of vLLM pod replicas. |
 | resources | object | `{"limits":{"cpu":4,"memory":"16Gi","nvidia.com/gpu":1},"requests":{"cpu":2,"memory":"8Gi","nvidia.com/gpu":1}}` | CPU, memory, and accelerator resources for the vLLM container. |
 | route.annotations | object | `{}` | Annotations added to the Route. |
-| route.enabled | bool | `true` | Create an OpenShift Route for external access to the vLLM API. |
+| route.enabled | bool | `false` | Create an OpenShift Route for external access to the vLLM API. |
 | route.subdomain | string | `""` | Optional Route subdomain (cluster-dependent). |
 | route.tls.enabled | bool | `true` | Enable TLS termination on the Route. |
 | route.tls.insecureEdgeTerminationPolicy | string | `"Redirect"` | OpenShift Route insecure edge termination policy when TLS is enabled. |
