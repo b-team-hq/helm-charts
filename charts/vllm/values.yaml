@@ -14,11 +14,11 @@ image:
   # -- Container image registry for the vLLM runtime image.
   registry: registry.redhat.io
   # -- Container image repository for the vLLM runtime image.
-  repository: rhaii/vllm-cuda-rhel9
+  repository: vllm/vllm-openai
   # -- Image pull policy for the vLLM runtime image.
   pullPolicy: IfNotPresent
   # -- Image tag for the vLLM runtime image. Defaults to the chart appVersion when empty.
-  tag: "3.5.1"
+  tag: ""
 
 # -- Secrets for pulling images from private registries. See https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/
 imagePullSecrets: []
@@ -35,14 +35,14 @@ configuration:
   model:
     # -- Hugging Face model ID used when model.type is pvc or emptyDir, 
     # and as --served-model-name when set (otherwise the Helm release name is used).
-    name: ibm-granite/granite-3.3-2b-instruct
+    name: meta-llama/llama-3.2-1b-instruct
     # -- Model storage type. Must be one of image, pvc, or emptyDir.
     type: image
     # -- Mount path for model files (HF_HOME) and the local path passed to vllm serve when type is image.
     mountPath: /mnt/models
     hfModelDownload:
       # -- Download the model from Hugging Face at startup when type is pvc or emptyDir. Sets HF_HUB_OFFLINE=0 and mounts model storage read/write.
-      enabled: true
+      enabled: false
       # -- Hugging Face token (HF_TOKEN) when hfModelDownload.enabled is true. Required for gated models.
       huggingfaceToken: null
     pvc:
@@ -55,7 +55,7 @@ configuration:
       # -- OCI model packaging when model.type is image. Must be one of artifact or modelCar.
       type: modelCar
       # -- OCI reference for model.image.type artifact (image volume) or modelCar sidecar/init image.
-      reference: "quay.io/redhat-ai-services/modelcar-catalog:granite-3.3-2b-instruct"
+      reference: "quay.io/redhat-ai-services/modelcar-catalog:llama-3.2-1b-instruct"
       # -- Pull policy for the model OCI image when using modelCar or artifact storage.
       pullPolicy: IfNotPresent
     # -- The emptyDir configuration when type is emptyDir.
@@ -110,9 +110,11 @@ service:
   # -- Port exposed by the Service and used by vllm serve.
   port: 8000
 
+# Ingress: TODO
+
 route:
   # -- Create an OpenShift Route for external access to the vLLM API.
-  enabled: true
+  enabled: false
   # -- Annotations added to the Route.
   annotations: {}
   tls:
@@ -122,7 +124,6 @@ route:
     insecureEdgeTerminationPolicy: Redirect
   # -- Optional Route subdomain (cluster-dependent).
   subdomain: ""
-
 # -- CPU, memory, and accelerator resources for the vLLM container.
 resources:
   limits:

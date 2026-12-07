@@ -1,2 +1,2 @@
-vLLM Inference Server Helm Chart for OpenShift
+vLLM Inference Server Helm Chart
 ===
