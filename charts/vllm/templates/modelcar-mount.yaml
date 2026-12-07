@@ -1,5 +1,4 @@
-{{- if and (eq .Values.configuration.modelStorage.type "image") (eq .Values.configuration.modelStorage.image.type "modelCar") }}
----
+{{- if eq (include "vllm.modelCarEnabled" .) "true" }}
 apiVersion: v1
 kind: ConfigMap
 metadata:
