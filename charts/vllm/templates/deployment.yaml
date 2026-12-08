@@ -17,6 +17,7 @@ spec:
     metadata:
       {{- with .Values.podAnnotations }}
       annotations:
+        checksum/config: {{ include "vllm.configmap.data" $ | sha256sum }}
         {{- toYaml . | nindent 8 }}
       {{- end }}
       labels:

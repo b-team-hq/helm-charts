@@ -64,3 +64,20 @@ Create the name of the service account to use
 {{- define "vllm.modelCarEnabled" -}}
 {{- if and (eq .Values.configuration.model.type "image") (eq .Values.configuration.model.image.type "modelCar") -}}true{{- end -}}
 {{- end -}}
+
+{{/*
+Create the configmap data generator
+*/}}
+{{- define "vllm.configmap.data" -}}
+HF_HOME: {{ quote .Values.configuration.model.mountPath }}
+{{- if and (ne .Values.configuration.model.type "image") .Values.configuration.model.hfModelDownload.enabled }}
+HF_HUB_OFFLINE: "0"
+{{- else }}
+HF_HUB_OFFLINE: "1"
+{{- end }}
+{{- range $k, $v := .Values.configuration.env }}
+{{- if and (ne $k "HF_HOME") (ne $k "HF_HUB_OFFLINE") }}
+{{ $k }}: {{ quote $v }}
+{{- end }}
+{{- end }}
+{{- end -}}
