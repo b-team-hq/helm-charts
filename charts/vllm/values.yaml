@@ -12,7 +12,7 @@ deploymentStrategy:
 
 image:
   # -- Container image registry for the vLLM runtime image.
-  registry: registry.redhat.io
+  registry: "docker.io"
   # -- Container image repository for the vLLM runtime image.
   repository: vllm/vllm-openai
   # -- Image pull policy for the vLLM runtime image.
