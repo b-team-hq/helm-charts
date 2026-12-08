@@ -9,9 +9,9 @@ A Helm chart to deploy vLLM
 To access charts from this from the cli repository add it:
 
 ```sh
-helm repo add rhai https://rhai-code.github.io/vllm/
-helm repo update rhai
-helm upgrade -i [release-name] rhai/vllm
+helm repo add b-team https://b-team-hq.github.io/vllm-helm/
+helm repo update b-team
+helm upgrade -i [release-name] b-team/vllm
 ```
 
 To include a chart from this repository in an umbrella chart, include it in your dependencies in your `Chart.yaml` file.
@@ -28,8 +28,8 @@ appVersion: "1.16.0"
 
 dependencies:
   - name: "vllm"
-    version: "0.3.0"
-    repository: "https://rhai-code.github.io/vllm/"
+    version: "0.4.1"
+    repository: "https://b-team-hq.github.io/vllm-helm/"
 ```
 
 ## Usage
@@ -39,7 +39,7 @@ dependencies:
 For a basic vLLM deployment with default settings:
 
 ```sh
-helm upgrade -i my-vllm rhai/vllm
+helm upgrade -i my-vllm b-team/vllm
 ```
 
 ## Configuration
