@@ -1,2 +1,1 @@
-vLLM Inference Server Helm Chart
-===
+# vLLM Inference Server Helm Chart
