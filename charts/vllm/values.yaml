@@ -103,6 +103,11 @@ securityContext:
   # KServe rhaii/vllm-cuda-rhel9 pods use readOnlyRootFilesystem: false so plugins can load
   readOnlyRootFilesystem: false
   allowPrivilegeEscalation: false
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  seccompProfile:
+    type: RuntimeDefault
 
 service:
   # -- Kubernetes Service type for the vLLM API.
