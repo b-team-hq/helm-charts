@@ -2,7 +2,7 @@
 
 A Helm chart to deploy vLLM
 
-![Version: 0.4.0](https://img.shields.io/badge/Version-0.4.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v0.34.0](https://img.shields.io/badge/AppVersion-v0.34.0-informational?style=flat-square)
+![Version: 0.4.1](https://img.shields.io/badge/Version-0.4.1-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v0.34.0](https://img.shields.io/badge/AppVersion-v0.34.0-informational?style=flat-square)
 
 ## Installing the Chart
 
@@ -72,7 +72,7 @@ For a complete list of all configuration options, see the [Values](#values) sect
 | deploymentStrategy.type | string | `"RollingUpdate"` | Deployment strategy type (for example RollingUpdate or Recreate). |
 | fullnameOverride | string | `""` | String to fully override fullname template. |
 | image.pullPolicy | string | `"IfNotPresent"` | Image pull policy for the vLLM runtime image. |
-| image.registry | string | `"registry.redhat.io"` | Container image registry for the vLLM runtime image. |
+| image.registry | string | `"docker.io"` | Container image registry for the vLLM runtime image. |
 | image.repository | string | `"vllm/vllm-openai"` | Container image repository for the vLLM runtime image. |
 | image.tag | string | `""` | Image tag for the vLLM runtime image. Defaults to the chart appVersion when empty. |
 | imagePullSecrets | list | `[]` | Secrets for pulling images from private registries. See https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/ |
@@ -90,7 +90,7 @@ For a complete list of all configuration options, see the [Values](#values) sect
 | route.subdomain | string | `""` | Optional Route subdomain (cluster-dependent). |
 | route.tls.enabled | bool | `true` | Enable TLS termination on the Route. |
 | route.tls.insecureEdgeTerminationPolicy | string | `"Redirect"` | OpenShift Route insecure edge termination policy when TLS is enabled. |
-| securityContext | object | `{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":false}` | Security context for the vLLM container. |
+| securityContext | object | `{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":false,"runAsGroup":1000,"runAsNonRoot":true,"runAsUser":1000,"seccompProfile":{"type":"RuntimeDefault"}}` | Security context for the vLLM container. |
 | service.port | int | `8000` | Port exposed by the Service and used by vllm serve. |
 | service.type | string | `"ClusterIP"` | Kubernetes Service type for the vLLM API. |
 | serviceAccount.annotations | object | `{}` | Annotations added to the ServiceAccount. |
