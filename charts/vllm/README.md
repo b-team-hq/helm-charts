@@ -9,7 +9,7 @@ A Helm chart to deploy vLLM
 To access charts from this from the cli repository add it:
 
 ```sh
-helm repo add b-team https://b-team-hq.github.io/vllm-helm/
+helm repo add b-team https://b-team-hq.github.io/helm-charts/
 helm repo update b-team
 helm upgrade -i [release-name] b-team/vllm
 ```
@@ -29,7 +29,7 @@ appVersion: "1.16.0"
 dependencies:
   - name: "vllm"
     version: "0.4.1"
-    repository: "https://b-team-hq.github.io/vllm-helm/"
+    repository: "https://b-team-hq.github.io/helm-charts/"
 ```
 
 ## Usage
