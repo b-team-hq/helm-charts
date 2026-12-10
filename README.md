@@ -2,9 +2,7 @@
 
 [![GitHub](https://img.shields.io/badge/GitHub-repo-blue.svg)](https://github.com/b-team-hq/helm-charts)
 
-[![Release Charts](https://img.shields.io/github/actions/workflow/status/b-team-hq/helm-charts/release.yml?branch=main&logo=helm&label=release)](https://github.com/b-team-hq/helm-charts/actions/workflows/release.yml)
-
-[![Lint and Test Charts](https://img.shields.io/github/actions/workflow/status/b-team-hq/helm-charts/lint-test.yml?branch=main&logo=github&label=lint-test)](https://github.com/b-team-hq/helm-charts/actions/workflows/lint-test.yml)
+[![Release Charts](https://img.shields.io/github/actions/workflow/status/b-team-hq/helm-charts/release.yaml?branch=main&logo=helm&label=release)](https://github.com/b-team-hq/helm-charts/actions/workflows/release.yml)
 
 A repository of custom helm charts.
 
