@@ -3,6 +3,16 @@ entries:
   vllm:
   - apiVersion: v2
     appVersion: v0.34.0
+    created: "2026-12-10T21:00:14.179539985Z"
+    description: A Helm chart to deploy vLLM
+    digest: 14234c3f1f9875f05f3a354eb942e1d7dfcc082d9fae3f19abdc63a0890f5784
+    name: vllm
+    type: application
+    urls:
+    - https://github.com/b-team-hq/helm-charts/releases/download/vllm-0.4.2/vllm-0.4.2.tgz
+    version: 0.4.2
+  - apiVersion: v2
+    appVersion: v0.34.0
     created: "2026-12-08T00:54:03.959193691Z"
     description: A Helm chart to deploy vLLM
     digest: bbb50f72f91cb823eac9f7adcee58bb61bfdf8374733aff71be7d5b3395e42af
@@ -11,4 +21,4 @@ entries:
     urls:
     - https://github.com/b-team-hq/vllm-helm/releases/download/vllm-0.4.1/vllm-0.4.1.tgz
     version: 0.4.1
-generated: "2026-12-10T20:05:51.713752199Z"
+generated: "2026-12-10T21:00:14.179549359Z"
