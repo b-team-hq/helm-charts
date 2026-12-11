@@ -31,14 +31,4 @@ entries:
     urls:
     - https://github.com/b-team-hq/vllm-helm/releases/download/vllm-0.4.1/vllm-0.4.1.tgz
     version: 0.4.1
-  - apiVersion: v2
-    appVersion: 0.8.5.0_cu128
-    created: "2026-12-11T16:58:44.515753322Z"
-    description: A Helm chart to deploy vLLM on OpenShift
-    digest: 8af8c433b6a1fa9296e3984f87d3b8aa00a818d62002b443c73276e9fd29ed25
-    name: vllm
-    type: application
-    urls:
-    - https://github.com/b-team-hq/helm-charts/releases/download/vllm-0.2.2/vllm-0.2.2.tgz
-    version: 0.2.2
 generated: "2026-12-11T16:58:44.515760723Z"
