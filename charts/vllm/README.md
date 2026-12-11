@@ -2,7 +2,7 @@
 
 A Helm chart to deploy vLLM
 
-![Version: 0.4.2](https://img.shields.io/badge/Version-0.4.2-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v0.34.0](https://img.shields.io/badge/AppVersion-v0.34.0-informational?style=flat-square)
+![Version: 0.4.3](https://img.shields.io/badge/Version-0.4.3-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v0.34.0](https://img.shields.io/badge/AppVersion-v0.34.0-informational?style=flat-square)
 
 ## Installing the Chart
 
@@ -28,7 +28,7 @@ appVersion: "1.16.0"
 
 dependencies:
   - name: "vllm"
-    version: "0.4.2"
+    version: "0.4.3"
     repository: "https://b-team-hq.github.io/helm-charts/"
 ```
 
@@ -85,11 +85,6 @@ For a complete list of all configuration options, see the [Values](#values) sect
 | readinessProbe | object | `{"failureThreshold":3,"httpGet":{"path":"/health","port":"http"},"periodSeconds":30,"timeoutSeconds":3}` | Readiness probe for the vLLM HTTP endpoint. |
 | replicaCount | int | `1` | Number of vLLM pod replicas. |
 | resources | object | `{"limits":{"cpu":4,"memory":"16Gi","nvidia.com/gpu":1},"requests":{"cpu":2,"memory":"8Gi","nvidia.com/gpu":1}}` | CPU, memory, and accelerator resources for the vLLM container. |
-| route.annotations | object | `{}` | Annotations added to the Route. |
-| route.enabled | bool | `false` | Create an OpenShift Route for external access to the vLLM API. |
-| route.subdomain | string | `""` | Optional Route subdomain (cluster-dependent). |
-| route.tls.enabled | bool | `true` | Enable TLS termination on the Route. |
-| route.tls.insecureEdgeTerminationPolicy | string | `"Redirect"` | OpenShift Route insecure edge termination policy when TLS is enabled. |
 | securityContext | object | `{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":false,"runAsGroup":1000,"runAsNonRoot":true,"runAsUser":1000,"seccompProfile":{"type":"RuntimeDefault"}}` | Security context for the vLLM container. |
 | service.port | int | `8000` | Port exposed by the Service and used by vllm serve. |
 | service.type | string | `"ClusterIP"` | Kubernetes Service type for the vLLM API. |
