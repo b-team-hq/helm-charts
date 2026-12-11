@@ -117,18 +117,6 @@ service:
 
 # Ingress: TODO
 
-route:
-  # -- Create an OpenShift Route for external access to the vLLM API.
-  enabled: false
-  # -- Annotations added to the Route.
-  annotations: {}
-  tls:
-    # -- Enable TLS termination on the Route.
-    enabled: true
-    # -- OpenShift Route insecure edge termination policy when TLS is enabled.
-    insecureEdgeTerminationPolicy: Redirect
-  # -- Optional Route subdomain (cluster-dependent).
-  subdomain: ""
 # -- CPU, memory, and accelerator resources for the vLLM container.
 resources:
   limits:
