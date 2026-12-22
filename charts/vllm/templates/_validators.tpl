@@ -64,18 +64,6 @@ Validate PVC / emptyDir model volume size.
 {{- end }}
 
 {{/*
-Validate Hugging Face download settings for non-image model storage.
-*/}}
-{{- define "vllm.validateHfModelDownload" -}}
-{{- $model := .Values.configuration.model }}
-{{- if and (ne $model.type "image") $model.hfModelDownload.enabled }}
-{{- if not $model.hfModelDownload.huggingfaceToken }}
-{{- fail "configuration.model.hfModelDownload.huggingfaceToken is required when configuration.model.hfModelDownload.enabled is true and configuration.model.type is not image" }}
-{{- end }}
-{{- end }}
-{{- end }}
-
-{{/*
 Validate configuration.cache.type.
 */}}
 {{- define "vllm.validateCacheType" -}}
