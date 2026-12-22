@@ -83,6 +83,5 @@ Run all validation checks.
 {{- include "vllm.validateModelImageStorage" . }}
 {{- include "vllm.validateModelPvcStorage" . }}
 {{- include "vllm.validateModelPvcSize" . }}
-{{- include "vllm.validateHfModelDownload" . }}
 {{- include "vllm.validateCacheType" . }}
 {{- end }}
