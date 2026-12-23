@@ -1,0 +1,219 @@
+---
+# An example to get you started if you want to move to Gatekeeper. It isn't supported as part of this
+# chart and isn't an exact match. See "Moving to Gatekeeper" in the README.
+
+# Require non-root.
+apiVersion: mutations.gatekeeper.sh/v1
+kind: Assign
+metadata:
+  name: fill-run-as-non-root
+spec:
+  applyTo:
+  - groups: [""]
+    kinds: ["Pod"]
+    versions: ["v1"]
+    operations: ["CREATE"]
+  match:
+    scope: Namespaced
+    excludedNamespaces: ["kube-system", "vmware-system-*", "tkg-*", "tanzu-*", "gatekeeper-*", "pinniped-*", "secretgen-*", "velero"]
+    namespaceSelector:
+      matchExpressions:
+      - key: pod-security.kubernetes.io/enforce
+        operator: NotIn
+        values: ["baseline", "privileged"]
+  location: spec.securityContext.runAsNonRoot
+  parameters:
+    assign:
+      value: true
+    pathTests:
+    - subPath: spec.securityContext.runAsNonRoot
+      condition: MustNotExist
+---
+# Run as a non-root user when the chart hasn't picked one.
+apiVersion: mutations.gatekeeper.sh/v1
+kind: Assign
+metadata:
+  name: fill-run-as-user
+spec:
+  applyTo:
+  - groups: [""]
+    kinds: ["Pod"]
+    versions: ["v1"]
+    operations: ["CREATE"]
+  match:
+    scope: Namespaced
+    excludedNamespaces: ["kube-system", "vmware-system-*", "tkg-*", "tanzu-*", "gatekeeper-*", "pinniped-*", "secretgen-*", "velero"]
+    namespaceSelector:
+      matchExpressions:
+      - key: pod-security.kubernetes.io/enforce
+        operator: NotIn
+        values: ["baseline", "privileged"]
+  location: spec.securityContext.runAsUser
+  parameters:
+    assign:
+      value: 65532
+    pathTests:
+    - subPath: spec.securityContext.runAsUser
+      condition: MustNotExist
+---
+# Set fsGroup so the app can write to its volumes.
+apiVersion: mutations.gatekeeper.sh/v1
+kind: Assign
+metadata:
+  name: fill-fs-group
+spec:
+  applyTo:
+  - groups: [""]
+    kinds: ["Pod"]
+    versions: ["v1"]
+    operations: ["CREATE"]
+  match:
+    scope: Namespaced
+    excludedNamespaces: ["kube-system", "vmware-system-*", "tkg-*", "tanzu-*", "gatekeeper-*", "pinniped-*", "secretgen-*", "velero"]
+    namespaceSelector:
+      matchExpressions:
+      - key: pod-security.kubernetes.io/enforce
+        operator: NotIn
+        values: ["baseline", "privileged"]
+  location: spec.securityContext.fsGroup
+  parameters:
+    assign:
+      value: 65532
+    pathTests:
+    - subPath: spec.securityContext.fsGroup
+      condition: MustNotExist
+---
+# Use the default seccomp profile.
+apiVersion: mutations.gatekeeper.sh/v1
+kind: Assign
+metadata:
+  name: fill-seccomp
+spec:
+  applyTo:
+  - groups: [""]
+    kinds: ["Pod"]
+    versions: ["v1"]
+    operations: ["CREATE"]
+  match:
+    scope: Namespaced
+    excludedNamespaces: ["kube-system", "vmware-system-*", "tkg-*", "tanzu-*", "gatekeeper-*", "pinniped-*", "secretgen-*", "velero"]
+    namespaceSelector:
+      matchExpressions:
+      - key: pod-security.kubernetes.io/enforce
+        operator: NotIn
+        values: ["baseline", "privileged"]
+  location: spec.securityContext.seccompProfile.type
+  parameters:
+    assign:
+      value: RuntimeDefault
+    pathTests:
+    - subPath: spec.securityContext.seccompProfile
+      condition: MustNotExist
+---
+# Don't allow privilege escalation.
+apiVersion: mutations.gatekeeper.sh/v1
+kind: Assign
+metadata:
+  name: fill-no-escalation
+spec:
+  applyTo:
+  - groups: [""]
+    kinds: ["Pod"]
+    versions: ["v1"]
+    operations: ["CREATE"]
+  match:
+    scope: Namespaced
+    excludedNamespaces: ["kube-system", "vmware-system-*", "tkg-*", "tanzu-*", "gatekeeper-*", "pinniped-*", "secretgen-*", "velero"]
+    namespaceSelector:
+      matchExpressions:
+      - key: pod-security.kubernetes.io/enforce
+        operator: NotIn
+        values: ["baseline", "privileged"]
+  location: spec.containers[name:*].securityContext.allowPrivilegeEscalation
+  parameters:
+    assign:
+      value: false
+    pathTests:
+    - subPath: spec.containers[name:*].securityContext.allowPrivilegeEscalation
+      condition: MustNotExist
+---
+# Drop all capabilities.
+apiVersion: mutations.gatekeeper.sh/v1
+kind: Assign
+metadata:
+  name: fill-drop-all
+spec:
+  applyTo:
+  - groups: [""]
+    kinds: ["Pod"]
+    versions: ["v1"]
+    operations: ["CREATE"]
+  match:
+    scope: Namespaced
+    excludedNamespaces: ["kube-system", "vmware-system-*", "tkg-*", "tanzu-*", "gatekeeper-*", "pinniped-*", "secretgen-*", "velero"]
+    namespaceSelector:
+      matchExpressions:
+      - key: pod-security.kubernetes.io/enforce
+        operator: NotIn
+        values: ["baseline", "privileged"]
+  location: spec.containers[name:*].securityContext.capabilities.drop
+  parameters:
+    assign:
+      value: ["ALL"]
+    pathTests:
+    - subPath: spec.containers[name:*].securityContext.capabilities.drop
+      condition: MustNotExist
+---
+# Don't allow privilege escalation in init containers.
+apiVersion: mutations.gatekeeper.sh/v1
+kind: Assign
+metadata:
+  name: fill-no-escalation-init
+spec:
+  applyTo:
+  - groups: [""]
+    kinds: ["Pod"]
+    versions: ["v1"]
+    operations: ["CREATE"]
+  match:
+    scope: Namespaced
+    excludedNamespaces: ["kube-system", "vmware-system-*", "tkg-*", "tanzu-*", "gatekeeper-*", "pinniped-*", "secretgen-*", "velero"]
+    namespaceSelector:
+      matchExpressions:
+      - key: pod-security.kubernetes.io/enforce
+        operator: NotIn
+        values: ["baseline", "privileged"]
+  location: spec.initContainers[name:*].securityContext.allowPrivilegeEscalation
+  parameters:
+    assign:
+      value: false
+    pathTests:
+    - subPath: spec.initContainers[name:*].securityContext.allowPrivilegeEscalation
+      condition: MustNotExist
+---
+# Drop all capabilities in init containers.
+apiVersion: mutations.gatekeeper.sh/v1
+kind: Assign
+metadata:
+  name: fill-drop-all-init
+spec:
+  applyTo:
+  - groups: [""]
+    kinds: ["Pod"]
+    versions: ["v1"]
+    operations: ["CREATE"]
+  match:
+    scope: Namespaced
+    excludedNamespaces: ["kube-system", "vmware-system-*", "tkg-*", "tanzu-*", "gatekeeper-*", "pinniped-*", "secretgen-*", "velero"]
+    namespaceSelector:
+      matchExpressions:
+      - key: pod-security.kubernetes.io/enforce
+        operator: NotIn
+        values: ["baseline", "privileged"]
+  location: spec.initContainers[name:*].securityContext.capabilities.drop
+  parameters:
+    assign:
+      value: ["ALL"]
+    pathTests:
+    - subPath: spec.initContainers[name:*].securityContext.capabilities.drop
+      condition: MustNotExist

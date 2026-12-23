@@ -1,0 +1,36 @@
+version: v1alpha1
+policies:
+- policy.yaml
+resources:
+- resources/bare.yaml
+- resources/own-user.yaml
+- resources/root.yaml
+- resources/complete.yaml
+- resources/no-user-namespaces.yaml
+- resources/system-namespace.yaml
+mapTestSuites:
+- policy: fill-security-context
+  tests:
+  # Nothing set: everything gets filled in.
+  - object: {kind: Pod, namespace: default, name: bare}
+    expect: mutate
+    expectObject: {kind: Pod, namespace: default, name: bare-filled}
+  # User already picked: keep it, but still set fsGroup.
+  - object: {kind: Pod, namespace: default, name: own-user}
+    expect: mutate
+    expectObject: {kind: Pod, namespace: default, name: own-user-filled}
+  # Asks for root: leave that alone and don't set hostUsers, so Pod Security still refuses it.
+  - object: {kind: Pod, namespace: default, name: root}
+    expect: mutate
+    expectObject: {kind: Pod, namespace: default, name: root-filled}
+  # Nothing missing: no changes, so no label.
+  - object: {kind: Pod, namespace: default, name: complete}
+    expect: mutate
+    expectObject: {kind: Pod, namespace: default, name: complete}
+  # Namespace opted out of user namespaces: fill in the rest, but not hostUsers.
+  - object: {kind: Pod, namespace: nfs-apps, name: bare}
+    expect: mutate
+    expectObject: {kind: Pod, namespace: nfs-apps, name: bare-filled}
+  # System namespace: skipped.
+  - object: {kind: Pod, namespace: kube-system, name: system}
+    expect: skip

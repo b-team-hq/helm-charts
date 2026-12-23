@@ -1,0 +1,45 @@
+# -- String to partially override fullname template.
+# @section -- Names
+nameOverride: ""
+
+# -- String to fully override fullname template.
+# @section -- Names
+fullnameOverride: ""
+
+# -- `AllNamespaces` or `SingleNamespace`.
+# @section -- Namespaces
+installMode: AllNamespaces
+
+# -- Namespaces to skip. Your own list replaces this one.
+# @default -- [system namespaces](values.yaml)
+# @section -- Namespaces
+excludedNamespaces:
+- kube-system
+- vmware-system-*
+- tkg-*
+- tanzu-*
+- gatekeeper-*
+- pinniped-*
+- secretgen-*
+- velero
+
+# -- Label selector for the namespaces to cover.
+# @default -- not `baseline` or `privileged`
+# @section -- Namespaces
+namespaceSelector:
+  matchExpressions:
+  - key: pod-security.kubernetes.io/enforce
+    operator: NotIn
+    values: ["baseline", "privileged"]
+
+# -- User ID to fill in. `null` keeps the image's own user.
+# @section -- Security settings
+runAsUser: 65532
+
+# -- Group ID to fill in. `null` leaves it out.
+# @section -- Security settings
+fsGroup: 65532
+
+# -- Separate user ID range for each pod. Doesn't work on NFS volumes.
+# @section -- Security settings
+userNamespaces: true

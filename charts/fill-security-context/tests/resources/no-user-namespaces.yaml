@@ -1,0 +1,42 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: nfs-apps
+  labels:
+    fill-security-context/user-namespaces: "false"
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bare
+  namespace: nfs-apps
+spec:
+  securityContext: {}
+  containers:
+  - name: app
+    image: nginx
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bare-filled
+  namespace: nfs-apps
+  labels:
+    fill-security-context/modified: "true"
+  annotations:
+    fill-security-context/modified: runAsUser,fsGroup,runAsNonRoot,seccompProfile,allowPrivilegeEscalation,capabilities
+spec:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 65532
+    fsGroup: 65532
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+  - name: app
+    image: nginx
+    securityContext:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop: ["ALL"]

@@ -1,0 +1,14 @@
+apiVersion: admissionregistration.k8s.io/v1
+kind: MutatingAdmissionPolicyBinding
+metadata:
+  name: {{ include "fill-security-context.policyName" . }}
+  labels:
+    {{- include "fill-security-context.labels" . | nindent 4 }}
+spec:
+  policyName: {{ include "fill-security-context.policyName" . }}
+  {{- if eq .Values.installMode "SingleNamespace" }}
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: {{ .Release.Namespace }}
+  {{- end }}

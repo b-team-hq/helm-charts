@@ -1,0 +1,81 @@
+{{ template "chart.header" . }}
+Fills in missing pod security settings, so charts can run under the [restricted Pod Security Standard](https://kubernetes.io/docs/concepts/security/pod-security-standards/#restricted)
+
+{{ template "chart.versionBadge" . }}{{ template "chart.typeBadge" . }}{{ template "chart.appVersionBadge" . }}
+
+By default, VKS only runs pods that meet this standard, and many charts don't. This chart adds a policy that fills in the settings they leave out:
+
+| Setting | Value |
+|---------|-------|
+| `runAsNonRoot` | `true` |
+| `runAsUser` | `65532`, unless the chart already asks for non-root |
+| `fsGroup` | `65532` |
+| `seccompProfile` | `RuntimeDefault` |
+| `allowPrivilegeEscalation` | `false` |
+| `capabilities.drop` | `ALL` |
+| `hostUsers` | `false`, unless the chart asks for root |
+
+Settings a chart already has aren't changed. Pods that ask for root or host access are still refused.
+
+## Installing the Chart
+
+You need **cluster admin** and Kubernetes 1.36 or later. Add the repository:
+
+```sh
+helm repo add b-team https://b-team-hq.github.io/helm-charts/
+helm repo update b-team
+```
+
+Then pick one of these, and install it before your apps. Both skip system namespaces and namespaces labeled `baseline` or `privileged`.
+
+### All namespaces
+
+Install it **once per cluster**:
+
+```sh
+helm upgrade -i fill-security-context b-team/fill-security-context
+```
+
+### Single namespace
+
+Install it **once in each namespace** you want to cover:
+
+```sh
+helm upgrade -i fill-security-context b-team/fill-security-context -n <namespace> --set installMode=SingleNamespace
+```
+
+### Uninstalling
+
+Running pods aren't affected. When a pod restarts, nothing fills in its settings anymore, so it's refused again if its own chart doesn't set them.
+
+## Seeing What Changed
+
+Changed pods get the label `fill-security-context/modified=true` and an annotation that lists the settings:
+
+```sh
+kubectl get pods -A -l fill-security-context/modified=true \
+  -o custom-columns='NAMESPACE:.metadata.namespace,POD:.metadata.name,FILLED IN:.metadata.annotations.fill-security-context/modified'
+```
+
+To run an app on a cluster without this chart, add those settings to the app's own values.
+
+## Moving to Gatekeeper
+
+[Gatekeeper](https://open-policy-agent.github.io/gatekeeper/website/docs/mutation) can do the same job with its own rules. If you use Gatekeeper, or plan to, there are example rules in [examples/gatekeeper-mutators.yaml](examples/gatekeeper-mutators.yaml) to start from. They aren't an exact match, and they aren't supported as part of this chart.
+
+{{ template "chart.requirementsSection" . }}
+
+## Values
+
+| Key | Default | Description |
+|-----|---------|-------------|
+{{- range .Sections.Sections }}
+| **{{ .SectionName }}** | | |
+{{- range .SectionItems }}
+| `{{ .Key }}` | {{ default .AutoDefault .Default }} | {{ .AutoDescription }} |
+{{- end }}
+{{- end }}
+
+To turn off `userNamespaces` for a single namespace, label it `fill-security-context/user-namespaces=false`.
+
+{{ template "helm-docs.versionFooter" . }}

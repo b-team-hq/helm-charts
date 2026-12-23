@@ -1,0 +1,36 @@
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bare
+  namespace: default
+spec:
+  securityContext: {}
+  containers:
+  - name: app
+    image: nginx
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bare-filled
+  namespace: default
+  labels:
+    fill-security-context/modified: "true"
+  annotations:
+    fill-security-context/modified: runAsUser,fsGroup,runAsNonRoot,seccompProfile,allowPrivilegeEscalation,capabilities,hostUsers
+spec:
+  hostUsers: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 65532
+    fsGroup: 65532
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+  - name: app
+    image: nginx
+    securityContext:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop: ["ALL"]
