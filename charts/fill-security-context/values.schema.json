@@ -1,0 +1,41 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["installMode", "excludedNamespaces", "namespaceSelector"],
+  "properties": {
+    "global": {
+      "type": "object"
+    },
+    "nameOverride": {
+      "type": "string"
+    },
+    "fullnameOverride": {
+      "type": "string"
+    },
+    "installMode": {
+      "enum": ["AllNamespaces", "SingleNamespace"]
+    },
+    "excludedNamespaces": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]+\\*?$"
+      }
+    },
+    "namespaceSelector": {
+      "type": "object"
+    },
+    "runAsUser": {
+      "type": ["integer", "null"],
+      "minimum": 1
+    },
+    "fsGroup": {
+      "type": ["integer", "null"],
+      "minimum": 1
+    },
+    "userNamespaces": {
+      "type": "boolean"
+    }
+  }
+}

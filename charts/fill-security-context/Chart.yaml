@@ -1,0 +1,6 @@
+apiVersion: v2
+name: fill-security-context
+description: Fills in missing pod security settings, so charts can run under the restricted Pod Security Standard
+type: application
+version: 0.1.0
+kubeVersion: ">=1.36.0-0"

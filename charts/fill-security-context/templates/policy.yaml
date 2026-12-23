@@ -1,0 +1,134 @@
+apiVersion: admissionregistration.k8s.io/v1
+kind: MutatingAdmissionPolicy
+metadata:
+  name: {{ include "fill-security-context.policyName" . }}
+  labels:
+    {{- include "fill-security-context.labels" . | nindent 4 }}
+spec:
+  # If this policy fails, Kubernetes still checks the pod as the chart wrote it.
+  failurePolicy: Ignore
+  reinvocationPolicy: IfNeeded
+  matchConstraints:
+    namespaceSelector:
+      {{- toYaml .Values.namespaceSelector | nindent 6 }}
+    resourceRules:
+    - apiGroups: [""]
+      apiVersions: ["v1"]
+      operations: ["CREATE"]
+      resources: ["pods"]
+  matchConditions:
+  - name: skip-excluded-namespaces
+    expression: >-
+      !request.namespace.matches("^({{ join "|" .Values.excludedNamespaces | replace "*" ".*" }})$")
+  - name: skip-windows
+    expression: object.spec.?os.?name.orValue("linux") != "windows"
+  variables:
+  - name: initContainers
+    expression: object.spec.?initContainers.orValue([])
+  - name: allContainers
+    expression: object.spec.containers + variables.initContainers
+  # A chart that already asks for non-root has picked its own user, so keep it.
+  - name: needsUser
+    expression: >-
+      !variables.allContainers.all(c,
+        c.?securityContext.?runAsNonRoot.orValue(
+          object.spec.securityContext.?runAsNonRoot.orValue(false)))
+  {{- if .Values.userNamespaces }}
+  # A user namespace only has IDs up to 65535, and can't be used with raw block
+  # volumes or the node's own network, processes or IPC. A namespace can opt out
+  # with the label fill-security-context/user-namespaces=false. Pods that ask for root
+  # don't get one, because Kubernetes would then stop checking them for root.
+  - name: fitsUserNamespace
+    expression: >-
+      namespaceObject.metadata.?labels["fill-security-context/user-namespaces"].orValue("") != "false"
+      && variables.allContainers.all(c,
+        !has(c.volumeDevices)
+        && c.?securityContext.?runAsNonRoot.orValue(true)
+        && c.?securityContext.?runAsUser.orValue(1) > 0
+        && c.?securityContext.?runAsUser.orValue(1) < 65536
+        && c.?securityContext.?runAsGroup.orValue(0) < 65536)
+      && !object.spec.?hostNetwork.orValue(false)
+      && !object.spec.?hostPID.orValue(false)
+      && !object.spec.?hostIPC.orValue(false)
+      && object.spec.securityContext.?runAsNonRoot.orValue(true)
+      && object.spec.securityContext.?runAsUser.orValue(1) > 0
+      && ([object.spec.securityContext.?runAsUser.orValue({{ int64 .Values.runAsUser }}),
+           object.spec.securityContext.?runAsGroup.orValue(0),
+           object.spec.securityContext.?fsGroup.orValue({{ int64 .Values.fsGroup }})]
+          + object.spec.securityContext.?supplementalGroups.orValue([])).all(id, id < 65536)
+  {{- end }}
+  # The settings this policy is about to fill in.
+  - name: missing
+    expression: >-
+      [
+        {{- if .Values.runAsUser }}
+        variables.needsUser && !has(object.spec.securityContext.runAsUser) ? "runAsUser" : "",
+        {{- end }}
+        {{- if .Values.fsGroup }}
+        has(object.spec.securityContext.fsGroup) ? "" : "fsGroup",
+        {{- end }}
+        has(object.spec.securityContext.runAsNonRoot) ? "" : "runAsNonRoot",
+        has(object.spec.securityContext.seccompProfile) ? "" : "seccompProfile",
+        variables.allContainers.all(c, c.?securityContext.?allowPrivilegeEscalation.hasValue())
+          ? "" : "allowPrivilegeEscalation",
+        variables.allContainers.all(c, c.?securityContext.?capabilities.?drop.hasValue())
+          ? "" : "capabilities",
+        {{- if .Values.userNamespaces }}
+        !has(object.spec.hostUsers) && variables.fitsUserNamespace ? "hostUsers" : "",
+        {{- end }}
+      ].filter(name, name != "")
+  # Not empty if a webhook changed the pod and this policy runs a second time.
+  - name: alreadyFilled
+    expression: >-
+      object.metadata.?annotations["fill-security-context/modified"].orValue("")
+        .split(",").filter(name, name != "")
+  # Where the security context of each container is, in the same order as allContainers.
+  - name: paths
+    expression: >-
+      object.spec.containers.transformList(i, c, "/spec/containers/" + string(i) + "/securityContext")
+      + variables.initContainers.transformList(i, c, "/spec/initContainers/" + string(i) + "/securityContext")
+  mutations:
+  # This is a single patch, so a pod is either filled in and labeled or not changed at all.
+  - patchType: JSONPatch
+    jsonPatch:
+      expression: |
+        size(variables.missing) == 0 ? [] :
+        // Label the pod as modified, and list what was filled in.
+        (has(object.metadata.labels) ? [] : [JSONPatch{op: "add", path: "/metadata/labels", value: {}}])
+        + (has(object.metadata.annotations) ? [] : [JSONPatch{op: "add", path: "/metadata/annotations", value: {}}])
+        + [
+          JSONPatch{op: "add", path: "/metadata/labels/fill-security-context~1modified", value: "true"},
+          JSONPatch{op: "add", path: "/metadata/annotations/fill-security-context~1modified", value: (variables.alreadyFilled
+            + variables.missing.filter(name, !(name in variables.alreadyFilled))).join(",")}
+        ]
+        {{- if .Values.runAsUser }}
+        // Run as a non-root user when the chart hasn't picked one.
+        + ("runAsUser" in variables.missing
+          ? [JSONPatch{op: "add", path: "/spec/securityContext/runAsUser", value: {{ int64 .Values.runAsUser }}}] : [])
+        {{- end }}
+        {{- if .Values.fsGroup }}
+        // Set fsGroup so the app can write to its volumes.
+        + ("fsGroup" in variables.missing
+          ? [JSONPatch{op: "add", path: "/spec/securityContext/fsGroup", value: {{ int64 .Values.fsGroup }}}] : [])
+        {{- end }}
+        // Require non-root.
+        + ("runAsNonRoot" in variables.missing
+          ? [JSONPatch{op: "add", path: "/spec/securityContext/runAsNonRoot", value: true}] : [])
+        // Use the default seccomp profile.
+        + ("seccompProfile" in variables.missing
+          ? [JSONPatch{op: "add", path: "/spec/securityContext/seccompProfile", value: {"type": "RuntimeDefault"}}] : [])
+        // Don't allow privilege escalation, except in privileged containers, which are refused anyway.
+        + variables.allContainers.transformList(i, c, !has(c.securityContext),
+          JSONPatch{op: "add", path: variables.paths[i], value: {}})
+        + variables.allContainers.transformList(i, c, !c.?securityContext.?allowPrivilegeEscalation.hasValue(),
+          JSONPatch{op: "add", path: variables.paths[i] + "/allowPrivilegeEscalation", value: c.?securityContext.?privileged.orValue(false)})
+        // Drop all capabilities.
+        + variables.allContainers.transformList(i, c, !c.?securityContext.?capabilities.hasValue(),
+          JSONPatch{op: "add", path: variables.paths[i] + "/capabilities", value: {}})
+        + variables.allContainers.transformList(i, c, !c.?securityContext.?capabilities.?drop.hasValue(),
+          JSONPatch{op: "add", path: variables.paths[i] + "/capabilities/drop", value: ["ALL"]})
+        {{- if .Values.userNamespaces }}
+        // Give the pod its own range of user IDs on the node, unless it asks for root.
+        + ("hostUsers" in variables.missing
+          ? [JSONPatch{op: "add", path: "/spec/hostUsers", value: false}] : [])
+        {{- end }}

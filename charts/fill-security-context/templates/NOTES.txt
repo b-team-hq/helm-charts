@@ -1,0 +1,17 @@
+{{- $single := eq .Values.installMode "SingleNamespace" -}}
+{{ .Chart.Name }} {{ .Chart.Version }} is active.
+
+  Covers   {{ if $single }}the namespace {{ .Release.Namespace }}{{ else }}all namespaces{{ end }}
+  Skips    namespaces labeled "baseline" or "privileged", unless you changed that
+  {{- with .Values.excludedNamespaces }}
+           {{ join ", " . | wrap 60 | replace "\n" "\n           " }}
+  {{- end }}
+
+New pods get the security settings their charts leave out.
+Running pods get them at their next restart.
+
+List the pods that were changed:
+  kubectl get pods {{ if $single }}-n {{ .Release.Namespace }}{{ else }}-A{{ end }} -l fill-security-context/modified=true
+
+Find out why a pod was refused:
+  kubectl get events -n {{ if $single }}{{ .Release.Namespace }}{{ else }}<namespace>{{ end }} --field-selector reason=FailedCreate
