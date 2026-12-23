@@ -1,5 +1,17 @@
 apiVersion: v1
 entries:
+  fill-security-context:
+  - apiVersion: v2
+    created: "2026-12-23T19:44:08.199423407Z"
+    description: Fills in missing pod security settings, so charts can run under the
+      restricted Pod Security Standard
+    digest: c3a579e1dda1ad2008d5728e22d4c12d5721ae2d552c12946313ddbdb3e0600d
+    kubeVersion: '>=1.36.0-0'
+    name: fill-security-context
+    type: application
+    urls:
+    - https://github.com/b-team-hq/helm-charts/releases/download/fill-security-context-0.1.0/fill-security-context-0.1.0.tgz
+    version: 0.1.0
   vllm:
   - apiVersion: v2
     appVersion: v0.35.0
@@ -51,4 +63,4 @@ entries:
     urls:
     - https://github.com/b-team-hq/vllm-helm/releases/download/vllm-0.4.1/vllm-0.4.1.tgz
     version: 0.4.1
-generated: "2026-12-22T18:35:13.293815238Z"
+generated: "2026-12-23T19:44:08.469830628Z"
